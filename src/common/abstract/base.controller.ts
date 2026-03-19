@@ -12,7 +12,7 @@ export abstract class BaseController<T extends BaseEntity, Dto extends BaseDto> 
     }
 
     @Get(':id')
-    async findOne(@Param('id') id: string): Promise<T> {
+    async findOne(@Param('id') id: number): Promise<T> {
         return this.baseService.findOne(id);
     }
 
@@ -24,12 +24,12 @@ export abstract class BaseController<T extends BaseEntity, Dto extends BaseDto> 
 
     @Put(':id')
     @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-    async update(@Param('id') id: string, @Body() updateDto: Dto): Promise<T> {
+    async update(@Param('id') id: number, @Body() updateDto: Dto): Promise<T> {
         return this.baseService.update(id, updateDto);
     }
 
     @Delete(':id')
-    async remove(@Param('id') id: string): Promise<void> {
+    async remove(@Param('id') id: number): Promise<void> {
         return this.baseService.remove(id);
     }
 }

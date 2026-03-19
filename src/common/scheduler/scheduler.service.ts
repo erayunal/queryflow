@@ -41,6 +41,15 @@ export class DynamicSchedulerService {
         return jobs;
     }
 
+    getCron(name: string) {
+        return this.schedulerRegistry.getCronJob(name);
+    }
+
+    getTimeout(name: string) {
+        const cron = this.getCron(name);
+        return cron.nextDate().toJSDate();
+    }
+
     updateCronJob(name: string, cronExpression: string, job: () => void) {
         this.deleteCronJob(name);
         this.addCronJob(name, cronExpression, job);

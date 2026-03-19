@@ -22,16 +22,18 @@ export class ScheduledTaskService extends BaseService<ScheduledTask> {
 
     async onModuleInit() {
         this.logger.log('Initializing scheduled tasks...');
-        // const tasks = await this.findAll();
-        const tasks = [
-            {id: "unique_id_1", createdAt: new Date(), updatedAt: new Date(), name: "TEST", type: "TEST", month: "*", weekDay: "*", day: "*", hour: "*", minute: "*", second: "*/5", isActive: true} as ScheduledTask
-        ]
+        const tasks = await this.findAll({ isActive: true, runOnStartup: true });
         tasks.forEach(task => {
-            if (task.isActive) {
+            if (task.isActive && task.runOnStartup) {
                 this.runTask(task);
             }
         });
         await Promise.resolve();
+    }
+
+    async remove(id: number): Promise<void> {
+        this.unscheduleTask(id);
+        return super.remove(id);
     }
 
     runTask(task: ScheduledTask) {
@@ -45,12 +47,17 @@ export class ScheduledTaskService extends BaseService<ScheduledTask> {
         this.schedulerService.addCronJob(`task_${task.id}`, cronExpression, job);
     }
 
-    unscheduleTask(taskId: string) {
+    async startTask(taskId: number) {
+        const task = await this.findOne(taskId);
+        this.runTask(task);
+    }
+
+    unscheduleTask(taskId: number) {
         this.schedulerService.deleteCronJob(`task_${taskId}`);
     }
 
     // Override update to handle rescheduling
-    async update(id: string, updateDto: any): Promise<ScheduledTask> {
+    async update(id: number, updateDto: any): Promise<ScheduledTask> {
         const updatedTask = await super.update(id, updateDto);
         if (updatedTask.isActive) {
             this.unscheduleTask(updatedTask.id);
@@ -60,4 +67,11 @@ export class ScheduledTaskService extends BaseService<ScheduledTask> {
         }
         return updatedTask;
     }
+    
+    async getTimeout(id: number){
+        const scheduledTask = await this.findOne(id);
+        const timeout = this.schedulerService.getTimeout(`task_${scheduledTask.id}`);
+        return Promise.resolve(timeout);
+    }
+
 }

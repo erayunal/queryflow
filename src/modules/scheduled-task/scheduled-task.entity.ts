@@ -28,4 +28,7 @@ export class ScheduledTask extends BaseEntity {
     @Column()
     second: string;
 
+    @Column({ default: false })
+    runOnStartup: boolean;
+
 }
