@@ -1,5 +1,6 @@
 import { registerAs } from '@nestjs/config';
 import { join } from 'path';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 /**
  * Veritabanı yapılandırma ayarları
@@ -13,6 +14,7 @@ export default registerAs('database', () => ({
   password: process.env.DB_PASSWORD || 'Qa130859',
   database: process.env.DB_NAME || 'queryflow',
   entities: [ join(__dirname, '..', 'modules', '**', '*.entity.{ts,js}') ],
-  synchronize: process.env.NODE_ENV !== 'production', // Production'da false olmalı
+  synchronize: false, // Manuel senkronizasyon yapılacak
   logging: process.env.NODE_ENV !== 'production',
+  namingStrategy: new SnakeNamingStrategy()
 }));

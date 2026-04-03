@@ -1,15 +1,10 @@
-import {
-    PrimaryGeneratedColumn,
-    CreateDateColumn,
-    UpdateDateColumn,
-    Column,
-    PrimaryColumn,
-    VersionColumn
-} from 'typeorm';
+import { Column, CreateDateColumn, PrimaryColumn, UpdateDateColumn, VersionColumn } from 'typeorm';
 
 export abstract class BaseEntity {
-    @PrimaryGeneratedColumn("increment")
-    @PrimaryColumn({ type: 'bigint' })
+    @PrimaryColumn({
+        type: 'bigint',
+        default: () => "nextval('global_id_seq')"
+    })
     id!: number;
 
     @VersionColumn({ default: 0 })
