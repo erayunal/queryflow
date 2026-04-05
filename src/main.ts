@@ -9,10 +9,8 @@ async function bootstrap() {
   const dataSource = app.get(DataSource);
   await dataSource.query(`CREATE SEQUENCE IF NOT EXISTS global_id_seq START 1;`);
 
-  if (process.env.NODE_ENV !== 'production') {
-    await dataSource.synchronize();
-    console.log('Database synchronized.');
-  }
+  await dataSource.synchronize();
+  console.log('Database synchronized.');
 
   await app.listen(process.env.PORT ?? 3000);
 }
